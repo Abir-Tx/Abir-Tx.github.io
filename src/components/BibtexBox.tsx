@@ -21,20 +21,18 @@ export default function BibtexBox({ bibtex }: Props) {
   return (
     <details>
       <summary>BibTeX</summary>
-      <div class="mt-2 bg-panel p-4">
+      <div class="mt-3 rounded-xl border border-rule bg-panel p-4 font-normal">
         <pre ref={code} class="overflow-x-auto font-mono text-xs leading-relaxed" tabIndex={0}>
           {bibtex}
         </pre>
-        <button
-          type="button"
-          onClick={copy}
-          class="mt-3 rounded-sm border border-accent px-3 py-1 text-accent hover:bg-accent hover:text-paper"
-        >
-          Copy BibTeX
-        </button>
-        <span role="status" class="ml-3 text-muted">
-          {status}
-        </span>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={copy} class="btn btn-ghost px-4 py-1.5 text-xs">
+            Copy BibTeX
+          </button>
+          <span role="status" class="text-muted">
+            {status}
+          </span>
+        </div>
       </div>
     </details>
   );

@@ -1,8 +1,23 @@
 ---
-import SectionStub from '../components/SectionStub.astro';
+import { getCollection } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { academicLinks } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const github = academicLinks.find((link) => link.label === 'GitHub')?.href;
 ---
 
-<BaseLayout title="Projects" noindex>
-  <SectionStub title="Projects" summary="Software and tools, starting with KeyBase, a self-hosted app for documenting keyboard shortcuts." />
+<BaseLayout
+  title="Projects"
+  description="Software and tools built by Mushfiqur Rahman Abir, including KeyBase, AIUB Discobot and ALib."
+>
+  <PageHeader eyebrow="Projects" title="Things I build">
+    Software and tools I've written, from self-hosted apps to C++ libraries.{' '}
+    {github && <>More on <a class="link" href={github}>GitHub</a>.</>}
+  </PageHeader>
+  <ul class="mt-12 grid gap-4 md:grid-cols-2">
+    {projects.map((project) => <li><ProjectCard project={project} /></li>)}
+  </ul>
 </BaseLayout>

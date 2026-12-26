@@ -1,8 +1,146 @@
 ---
-import SectionStub from '../components/SectionStub.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { otherLinks, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const areas: { icon: IconName; title: string; text: string; tools: string[] }[] = [
+  {
+    icon: 'globe',
+    title: 'Network and routing',
+    text: 'Dual-stack IPv4/IPv6 across the network, with eBGP peering at BDIX.',
+    tools: ['eBGP', 'IPv6', 'MikroTik RouterOS', 'Cisco Nexus'],
+  },
+  {
+    icon: 'layers',
+    title: 'Virtualization and containers',
+    text: 'High-availability clusters and containerized services.',
+    tools: ['Proxmox VE HA', 'VMware ESXi', 'vCenter', 'Docker', 'Docker Compose'],
+  },
+  {
+    icon: 'database',
+    title: 'DNS, authentication and storage',
+    text: 'Name resolution, subscriber authentication and ZFS-backed storage.',
+    tools: ['PowerDNS', 'dnsdist', 'Pi-hole', 'FreeRADIUS', 'TrueNAS Scale', 'ZFS'],
+  },
+  {
+    icon: 'activity',
+    title: 'Observability',
+    text: 'Metrics, logs, latency and uptime monitoring for the whole stack.',
+    tools: ['Zabbix', 'Grafana', 'Loki', 'Promtail', 'syslog-ng', 'Cacti', 'SmokePing', 'Uptime Kuma'],
+  },
+  {
+    icon: 'terminal',
+    title: 'Automation',
+    text: 'Repeatable server and network changes instead of manual work.',
+    tools: ['Ansible', 'Semaphore', 'Bash'],
+  },
+  {
+    icon: 'server',
+    title: 'Servers',
+    text: 'Day-to-day administration of the Linux fleet.',
+    tools: ['Ubuntu Server', 'Debian', 'CentOS', 'Arch Linux'],
+  },
+];
+
+const services = [
+  {
+    title: 'Linux mirrors',
+    text: 'Public Ubuntu and Arch Linux package mirrors.',
+    host: 'mirror.icn.com.bd',
+    href: 'https://mirror.icn.com.bd',
+  },
+  { title: 'Time server', text: 'A public Stratum 2 NTP service.', host: 'time.icn.com.bd' },
+  { title: 'Network tools', text: 'Speed test, status page and analytics platforms for customers.' },
+  { title: 'Bandwidth pricing app', text: 'A pricing tool with Google sign-in, built on Firebase.' },
+];
+
+const planned = [
+  'How a small ISP is put together',
+  'Dual-stack IPv6 and eBGP peering at BDIX',
+  'Network automation with Ansible and Semaphore',
+  'Building the Xtrex homelab',
+];
 ---
 
-<BaseLayout title="Systems" noindex>
-  <SectionStub title="Systems" summary="Notes on networks, servers and automation." />
+<BaseLayout
+  title="Systems"
+  description="Networks, servers and automation: the infrastructure work of Mushfiqur Rahman Abir at an ISP and in his homelab."
+>
+  <PageHeader eyebrow="Systems" title="Networks, servers and automation">
+    {`I'm ${site.role} at ${site.employer}, an internet service provider in Bangladesh, where I started as an assistant system administrator intern. This is the infrastructure side of my work.`}
+  </PageHeader>
+
+  <section aria-labelledby="stack" class="mt-16">
+    <h2 id="stack" class="section-title">What I run</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        areas.map((area) => (
+          <li class="card card-lift reveal flex flex-col p-6">
+            <span class="grid size-10 place-items-center rounded-xl bg-panel text-accent">
+              <Icon name={area.icon} class="size-5" />
+            </span>
+            <h3 class="mt-4 font-semibold">{area.title}</h3>
+            <p class="mt-1.5 flex-1 text-sm text-muted">{area.text}</p>
+            <ul class="mt-4 flex flex-wrap gap-1.5">
+              {area.tools.map((tool) => (
+                <li class="chip">{tool}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="services" class="mt-20">
+    <h2 id="services" class="section-title">Public services I built</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+      {
+        services.map((service) => (
+          <li class="card reveal p-6">
+            <h3 class="font-semibold">{service.title}</h3>
+            <p class="mt-1 text-muted">{service.text}</p>
+            {service.host &&
+              (service.href ? (
+                <a class="link mt-3 inline-flex items-center gap-1 font-mono text-sm" href={service.href}>
+                  {service.host} <Icon name="arrow-up-right" class="size-3.5" />
+                </a>
+              ) : (
+                <p class="mt-3 font-mono text-sm text-ink/80">{service.host}</p>
+              ))}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="homelab" class="mt-20 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="card reveal p-6 sm:p-8">
+      <span class="grid size-10 place-items-center rounded-xl bg-panel text-accent">
+        <Icon name="home" class="size-5" />
+      </span>
+      <h2 id="homelab" class="section-title mt-4">Homelab: Xtrex Network</h2>
+      <p class="mt-3 max-w-[60ch] text-muted">
+        My home network and servers, where I try out ideas before they go anywhere near production.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a class="btn btn-ghost" href={otherLinks.forgejo}>Self-hosted Git (Forgejo) <Icon name="arrow-up-right" /></a>
+        <a class="btn btn-ghost" href={otherLinks.nixos}>NixOS configs <Icon name="arrow-up-right" /></a>
+      </div>
+    </div>
+    <div class="card reveal p-6 sm:p-8">
+      <h2 class="font-semibold">Write-ups on the way</h2>
+      <ul class="mt-4 space-y-3">
+        {
+          planned.map((title) => (
+            <li class="flex items-start gap-3 text-muted">
+              <span class="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+              {title}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
 </BaseLayout>

@@ -1,0 +1,16 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+}
+
+const { eyebrow, title } = Astro.props;
+---
+
+<header class="max-w-[65ch]">
+  <p class="eyebrow rise">{eyebrow}</p>
+  <h1 class="rise mt-3 text-4xl font-semibold sm:text-5xl" style="--d: 1">
+    <span class="text-gradient">{title}</span>
+  </h1>
+  <div class="rise mt-5 text-lg leading-relaxed text-muted" style="--d: 2"><slot /></div>
+</header>

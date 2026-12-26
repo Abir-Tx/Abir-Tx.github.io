@@ -52,7 +52,7 @@ export default function PublicationFilter({ types, years, total }: Props) {
   }, []);
 
   return (
-    <div class="no-print mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+    <div class="no-print mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
       <div role="group" aria-label="Filter by type" class="flex flex-wrap gap-2">
         {[{ value: 'all', label: 'All' }, ...types].map((option) => (
           <button
@@ -60,7 +60,7 @@ export default function PublicationFilter({ types, years, total }: Props) {
             key={option.value}
             aria-pressed={type === option.value}
             onClick={() => setType(option.value)}
-            class="rounded-sm border border-rule px-3 py-1 hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-paper"
+            class="rounded-full border border-rule bg-surface px-3.5 py-1.5 transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
           >
             {option.label}
           </button>
@@ -71,7 +71,7 @@ export default function PublicationFilter({ types, years, total }: Props) {
         <select
           value={year}
           onChange={(event) => setYear(event.currentTarget.value)}
-          class="rounded-sm border border-rule bg-paper px-2 py-1"
+          class="rounded-full border border-rule bg-surface px-3 py-1.5"
         >
           <option value="all">All</option>
           {years.map((value) => (

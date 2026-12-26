@@ -1,8 +1,6 @@
 export interface NavItem {
   label: string;
   href: string;
-  /** Marks a section that only has a placeholder page so far. */
-  comingSoon?: boolean;
 }
 
 export interface ProfileLink {
@@ -16,6 +14,8 @@ export const site = {
   name: 'Mushfiqur Rahman Abir',
   description:
     'Research and work of Mushfiqur Rahman Abir: federated learning, privacy-preserving machine learning, computer vision and applied systems.',
+  role: 'Lead System Engineer',
+  employer: 'Ideal Communications Network',
   location: 'Ishwardi, Pabna, Bangladesh',
   email: 'abirtx@yandex.com',
   /** Root-relative path such as '/cv/file.pdf'. Undefined: offered by email instead. */
@@ -27,9 +27,9 @@ export const ownerNames = ['Mushfiqur Rahman Abir'];
 
 export const nav: NavItem[] = [
   { label: 'Research', href: '/research/' },
-  { label: 'Projects', href: '/projects/', comingSoon: true },
-  { label: 'Systems', href: '/systems/', comingSoon: true },
-  { label: 'Photography', href: '/photography/', comingSoon: true },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Systems', href: '/systems/' },
+  { label: 'Photography', href: '/photography/' },
 ];
 
 export const academicLinks: ProfileLink[] = [
@@ -38,3 +38,10 @@ export const academicLinks: ProfileLink[] = [
   { label: 'GitHub', href: 'https://github.com/Abir-Tx' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mushfiqur-rahman-abir/' },
 ];
+
+/** Links used outside /research. */
+export const otherLinks = {
+  photography: 'https://www.facebook.com/MRAImagery',
+  forgejo: 'https://git.xtrex.duckdns.org',
+  nixos: 'https://github.com/Abir-Tx/nixos-infra',
+};

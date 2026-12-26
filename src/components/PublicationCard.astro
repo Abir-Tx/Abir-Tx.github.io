@@ -1,7 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
-import { ownerNames } from '../config/site';
 import { publicationTypes } from '../config/publications';
+import { ownerNames } from '../config/site';
 import BibtexBox from './BibtexBox.tsx';
 
 interface Props {
@@ -33,13 +33,14 @@ const links = [
 
 <li
   id={`pub-${publication.id}`}
-  class="publication"
+  class="publication reveal -mx-4 rounded-xl px-4 py-4 transition-colors hover:bg-panel/60"
   data-publication
   data-type={data.type}
 >
   <article>
-    <h4 class="font-serif text-lg font-medium leading-snug">{data.title}</h4>
-    <p class="mt-1 text-sm">
+    <span class="chip">{publicationTypes[data.type].singular}</span>
+    <h4 class="mt-2.5 text-lg font-semibold leading-snug">{data.title}</h4>
+    <p class="mt-1.5 text-sm">
       {
         data.authors.map((author, index) => (
           <>
@@ -50,7 +51,7 @@ const links = [
       }
     </p>
     <p class="mt-1 text-sm text-muted">
-      {publicationTypes[data.type].singular}: <cite>{data.venue}</cite>{
+      <cite class="font-medium not-italic text-ink/80">{data.venue}</cite>{
         details.length > 0 && `, ${details.join(', ')}`
       }, {data.year}
     </p>
@@ -60,7 +61,7 @@ const links = [
         hasAbstract && (
           <details>
             <summary>Abstract</summary>
-            <div class="mt-2 max-w-[70ch] text-base">
+            <div class="mt-3 max-w-[70ch] text-[0.9375rem] font-normal leading-relaxed text-ink/85">
               <Content />
             </div>
           </details>

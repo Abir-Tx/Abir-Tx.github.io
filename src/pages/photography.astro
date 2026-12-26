@@ -1,8 +1,127 @@
 ---
-import SectionStub from '../components/SectionStub.astro';
+import { getImage, Image } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { otherLinks } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { photos } from '../lib/photos';
+
+const gallery = await Promise.all(
+  photos.map(async (photo) => ({
+    ...photo,
+    full: (await getImage({ src: photo.image, width: Math.min(photo.image.width, 2000), format: 'webp' })).src,
+  })),
+);
 ---
 
-<BaseLayout title="Photography" noindex>
-  <SectionStub title="Photography" summary="A selection of photographs from MRAImagery." />
+<BaseLayout
+  title="Photography"
+  description="Photographs by Mushfiqur Rahman Abir (MRAImagery), taken on a Canon EOS 90D."
+  noindex={gallery.length === 0}
+>
+  <PageHeader eyebrow="Photography" title="MRAImagery">
+    Photographs taken on a Canon EOS 90D. I've been a photographer with the AIUB Photography Club
+    since 2022.
+  </PageHeader>
+  <p class="rise mt-6" style="--d: 3">
+    <a class="btn btn-ghost" href={otherLinks.photography}>
+      <Icon name="camera" /> MRAImagery on Facebook <Icon name="arrow-up-right" class="size-3.5" />
+    </a>
+  </p>
+
+  {
+    gallery.length > 0 ? (
+      <ul class="mt-12 columns-1 gap-4 sm:columns-2 lg:columns-3">
+        {gallery.map((photo) => (
+          <li class="reveal mb-4 break-inside-avoid">
+            <figure>
+              <a
+                href={photo.full}
+                data-photo
+                data-alt={photo.alt}
+                data-caption={photo.caption ?? ''}
+                class="group block overflow-hidden rounded-xl border border-rule"
+              >
+                <Image
+                  src={photo.image}
+                  alt={photo.alt}
+                  widths={[480, 800, 1200]}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  class="h-auto w-full transition duration-500 group-hover:scale-[1.03]"
+                />
+              </a>
+              {photo.caption && <figcaption class="mt-2 text-sm text-muted">{photo.caption}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="card reveal mt-12 grid place-items-center p-12 text-center">
+        <span class="grid size-12 place-items-center rounded-2xl bg-panel text-accent">
+          <Icon name="camera" class="size-6" />
+        </span>
+        <h2 class="mt-4 text-xl font-semibold">Gallery coming soon</h2>
+        <p class="mt-2 max-w-[45ch] text-muted">
+          A selection of photographs is on the way. Until then, my recent work is on the MRAImagery page.
+        </p>
+      </div>
+    )
+  }
+
+  <dialog
+    id="lightbox"
+    aria-label="Photo viewer"
+    class="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/85 backdrop:backdrop-blur-sm"
+  >
+    <figure class="flex max-h-[92dvh] max-w-[94vw] flex-col items-center">
+      <img id="lightbox-image" alt="" class="max-h-[84dvh] w-auto rounded-lg object-contain" />
+      <figcaption id="lightbox-caption" class="mt-3 text-center text-sm text-white/80"></figcaption>
+    </figure>
+    <button type="button" data-lightbox="close" aria-label="Close" class="fixed right-4 top-4 grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+      <Icon name="x" class="size-5" />
+    </button>
+    <button type="button" data-lightbox="prev" aria-label="Previous photo" class="fixed left-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+      <Icon name="chevron-left" class="size-6" />
+    </button>
+    <button type="button" data-lightbox="next" aria-label="Next photo" class="fixed right-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+      <Icon name="chevron-right" class="size-6" />
+    </button>
+  </dialog>
 </BaseLayout>
+
+<script>
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const image = document.getElementById('lightbox-image') as HTMLImageElement | null;
+  const caption = document.getElementById('lightbox-caption');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-photo]')];
+  let current = 0;
+
+  function show(index: number) {
+    if (!image || !caption) return;
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    image.src = link.href;
+    image.alt = link.dataset.alt ?? '';
+    caption.textContent = link.dataset.caption ?? '';
+  }
+
+  if (dialog && links.length > 0) {
+    links.forEach((link, index) =>
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        show(index);
+        dialog.showModal();
+      }),
+    );
+    dialog.addEventListener('click', (event) => {
+      const action = (event.target as Element).closest('[data-lightbox]')?.getAttribute('data-lightbox');
+      if (action === 'prev') show(current - 1);
+      else if (action === 'next') show(current + 1);
+      else if (action === 'close' || event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    });
+  }
+</script>

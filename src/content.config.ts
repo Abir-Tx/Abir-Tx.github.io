@@ -46,4 +46,23 @@ const researchAreas = defineCollection({
   }),
 });
 
-export const collections = { publications, researchAreas };
+const projects = defineCollection({
+  loader: file('./src/content/projects.yaml'),
+  schema: z.object({
+    title: z.string(),
+    order: z.number(),
+    summary: z.string(),
+    stack: z.array(z.string()).default([]),
+    years: z.string(),
+    release: z.string().optional(),
+    /** Shows an "Active" badge. */
+    active: z.boolean().default(false),
+    /** Shows the project on the home page. */
+    featured: z.boolean().default(false),
+    repo: z.url().optional(),
+    privateRepo: z.boolean().default(false),
+    site: z.url().optional(),
+  }),
+});
+
+export const collections = { publications, researchAreas, projects };

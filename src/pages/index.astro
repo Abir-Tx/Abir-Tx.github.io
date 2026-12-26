@@ -1,31 +1,180 @@
 ---
-import { academicLinks, nav, site } from '../config/site';
+import { getCollection } from 'astro:content';
+import FederatedGraphic from '../components/FederatedGraphic.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { publicationTypes } from '../config/publications';
+import { academicLinks, ownerNames, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const upcoming = nav.filter((item) => item.comingSoon);
+const publications = (await getCollection('publications')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const projects = (await getCollection('projects'))
+  .filter((project) => project.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const areas = await getCollection('researchAreas');
+const coauthors = new Set(
+  publications.flatMap((entry) => entry.data.authors).filter((name) => !ownerNames.includes(name)),
+);
+
+const stats = [
+  { value: publications.length, label: 'Publications' },
+  { value: publications.filter((entry) => entry.data.type === 'journal').length, label: 'Journal articles' },
+  { value: coauthors.size, label: 'Co-authors' },
+  { value: areas.length, label: 'Research themes' },
+];
+
+const sections: { href: string; icon: IconName; title: string; text: string }[] = [
+  {
+    href: '/research/',
+    icon: 'flask',
+    title: 'Research',
+    text: 'Publications on federated learning, privacy-preserving ML, computer vision and NLP.',
+  },
+  {
+    href: '/projects/',
+    icon: 'code',
+    title: 'Projects',
+    text: 'Software I build and maintain, from KeyBase to C++ libraries.',
+  },
+  {
+    href: '/systems/',
+    icon: 'server',
+    title: 'Systems',
+    text: 'Networks, servers and automation from running an ISP and a homelab.',
+  },
+  {
+    href: '/photography/',
+    icon: 'camera',
+    title: 'Photography',
+    text: 'Photographs from MRAImagery, taken on a Canon EOS 90D.',
+  },
+];
 ---
 
 <BaseLayout>
-  <section class="max-w-[60ch]">
-    <h1 class="font-serif text-4xl font-medium leading-tight sm:text-5xl">{site.name}</h1>
-    <p class="mt-5 text-lg">
-      Computer science graduate and system engineer in Bangladesh. I work on federated learning,
-      privacy-preserving machine learning and computer vision, and run Linux and network
-      infrastructure for an internet service provider.
-    </p>
-    <p class="mt-8">
-      <a
-        href="/research/"
-        class="inline-block rounded-sm bg-accent px-5 py-3 font-semibold text-paper hover:bg-ink"
-        >Research and publications</a
-      >
-    </p>
-    <ul class="mt-8 flex flex-wrap gap-x-5 gap-y-2">
-      {academicLinks.map((link) => <li><a class="link" href={link.href}>{link.label}</a></li>)}
+  <section class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <div>
+      <p class="rise chip text-ink">
+        <span class="pulse-dot"></span>
+        Open to MSc positions and research collaborations
+      </p>
+      <h1 class="rise mt-6 text-5xl font-semibold leading-[1.05] sm:text-6xl" style="--d: 1">
+        <span class="text-gradient">{site.name}</span>
+      </h1>
+      <p class="rise mt-6 max-w-[55ch] text-lg leading-relaxed text-muted" style="--d: 2">
+        {'I research '}<span class="text-ink">federated learning</span>{', '}
+        <span class="text-ink">privacy-preserving machine learning</span>{' and '}
+        <span class="text-ink">computer vision</span>
+        {`, and run Linux and network infrastructure as ${site.role} at an internet service provider in Bangladesh.`}
+      </p>
+      <div class="rise mt-8 flex flex-wrap gap-3" style="--d: 3">
+        <a class="btn btn-primary group" href="/research/">
+          Research and publications
+          <Icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-1" />
+        </a>
+        <a class="btn btn-ghost" href={`mailto:${site.email}`}><Icon name="mail" /> Get in touch</a>
+      </div>
+      <ul class="rise mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm" style="--d: 4">
+        {
+          academicLinks.map((link) => (
+            <li>
+              <a class="group inline-flex items-center gap-1 text-muted transition-colors hover:text-accent" href={link.href}>
+                {link.label}
+                <Icon name="arrow-up-right" class="size-3.5 opacity-60 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="rise" style="--d: 2">
+      <FederatedGraphic />
+    </div>
+  </section>
+
+  <dl class="mt-20 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    {
+      stats.map((stat) => (
+        <div class="card reveal p-5">
+          <dt class="text-sm text-muted">{stat.label}</dt>
+          <dd class="mt-1 text-3xl font-semibold tracking-tight">{stat.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <section aria-labelledby="explore" class="mt-24">
+    <h2 id="explore" class="section-title">Explore</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        sections.map((section) => (
+          <li class="reveal">
+            <a href={section.href} class="card card-lift group flex h-full flex-col p-6">
+              <span class="grid size-10 place-items-center rounded-xl bg-panel text-accent transition-transform group-hover:scale-110">
+                <Icon name={section.icon} class="size-5" />
+              </span>
+              <h3 class="mt-4 flex items-center gap-1.5 font-semibold">
+                {section.title}
+                <Icon name="arrow-right" class="size-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+              </h3>
+              <p class="mt-1.5 text-sm text-muted">{section.text}</p>
+            </a>
+          </li>
+        ))
+      }
     </ul>
-    <p class="mt-12 text-muted">
-      In progress:{' '}
-      {upcoming.map((item, index) => <>{index > 0 && ', '}<a class="link" href={item.href}>{item.label.toLowerCase()}</a></>)}
+  </section>
+
+  <section aria-labelledby="latest" class="mt-24">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 id="latest" class="section-title">Recent publications</h2>
+      <a class="link text-sm" href="/research/#publications">All {publications.length} publications</a>
+    </div>
+    <ul class="mt-6 divide-y divide-rule border-y border-rule">
+      {
+        publications.slice(0, 3).map((entry) => (
+          <li class="reveal">
+            <a
+              href={`/research/#pub-${entry.id}`}
+              class="group grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-baseline"
+            >
+              <span class="font-mono text-sm text-muted">{entry.data.year}</span>
+              <span>
+                <span class="font-semibold transition-colors group-hover:text-accent">{entry.data.title}</span>
+                <span class="mt-1 block text-sm text-muted">
+                  {publicationTypes[entry.data.type].singular} · {entry.data.venue}
+                </span>
+              </span>
+              <Icon name="arrow-right" class="hidden size-4 text-muted transition group-hover:translate-x-1 group-hover:text-accent sm:block" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="featured" class="mt-24">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 id="featured" class="section-title">Selected projects</h2>
+      <a class="link text-sm" href="/projects/">All projects</a>
+    </div>
+    <ul class="mt-6 grid gap-4 md:grid-cols-3">
+      {projects.map((project) => <li><ProjectCard project={project} /></li>)}
+    </ul>
+  </section>
+
+  <section class="card reveal mt-24 p-8 text-center sm:p-12">
+    <h2 class="section-title mx-auto max-w-[24ch]">Working on something related?</h2>
+    <p class="mx-auto mt-3 max-w-[50ch] text-muted">
+      I'm open to MSc positions and research collaborations in federated learning, privacy-preserving
+      ML and computer vision.
     </p>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+      <a class="btn btn-primary" href={`mailto:${site.email}`}><Icon name="mail" /> Email me</a>
+      <a class="btn btn-ghost" href="/research/#contact">CV and contact</a>
+    </div>
   </section>
 </BaseLayout>

@@ -1,11 +1,12 @@
 ---
-import { nav, site } from '../config/site';
+import Icon from '../components/Icon.astro';
+import { academicLinks, nav, site } from '../config/site';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Keeps placeholder pages out of search results. */
+  /** Keeps unfinished pages out of search results. */
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
 }
@@ -13,6 +14,11 @@ interface Props {
 const { title, description = site.description, noindex = false, jsonLd } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const initials = site.name
+  .split(' ')
+  .filter((_, index, parts) => index === 0 || index === parts.length - 1)
+  .map((part) => part[0])
+  .join('');
 ---
 
 <!doctype html>
@@ -26,11 +32,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#080c0b" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
+    <script is:inline>
+      // Apply the saved or system theme before the page paints.
+      try {
+        const saved = localStorage.getItem('theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch {}
+    </script>
     {
       jsonLd && (
         <script
@@ -42,47 +58,131 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     }
   </head>
   <body class="flex min-h-dvh flex-col">
+    <div class="backdrop" aria-hidden="true"></div>
     <a
       href="#main"
-      class="no-print sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-paper focus:px-3 focus:py-2"
+      class="no-print sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2"
       >Skip to content</a
     >
-    <header class="no-print border-b border-rule">
+    <header class="site-header no-print sticky top-0 z-40 border-b border-rule/70 bg-paper/75 backdrop-blur-xl">
       <nav
         aria-label="Main"
-        class="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-6 gap-y-1 px-5 py-4 sm:px-8"
+        class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 sm:px-8"
       >
-        <a href="/" class="mr-auto font-serif font-medium hover:text-accent">{site.name}</a>
-        <ul class="flex flex-wrap gap-x-5 text-sm">
+        <a href="/" class="group mr-auto flex items-center gap-2.5 font-semibold tracking-tight">
+          <span
+            class="grid size-8 place-items-center rounded-lg bg-accent font-mono text-xs font-medium text-on-accent transition-transform group-hover:rotate-6"
+            aria-hidden="true">{initials}</span
+          >
+          <span>{site.name}</span>
+        </a>
+        <ul
+          class="order-last flex w-full justify-between overflow-x-auto text-sm [scrollbar-width:none] sm:order-none sm:w-auto sm:justify-start sm:gap-1"
+        >
           {
-            nav.map((item) => {
-              const current = Astro.url.pathname === item.href;
-              return (
-                <li>
-                  <a
-                    href={item.href}
-                    aria-current={current ? 'page' : undefined}
-                    class:list={[
-                      'inline-block py-1 underline-offset-8 hover:text-accent aria-[current=page]:underline',
-                      item.comingSoon ? 'text-muted' : 'font-semibold',
-                    ]}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              );
-            })
+            nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={Astro.url.pathname.startsWith(item.href) ? 'page' : undefined}
+                  class="block whitespace-nowrap rounded-full px-2 py-1.5 sm:px-3 text-muted transition-colors hover:text-ink aria-[current=page]:bg-panel aria-[current=page]:font-medium aria-[current=page]:text-ink"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
           }
         </ul>
+        <button
+          id="theme-toggle"
+          type="button"
+          hidden
+          aria-label="Switch to dark theme"
+          class="grid size-9 place-items-center rounded-full border border-rule bg-surface text-muted transition-colors hover:border-accent hover:text-ink"
+        >
+          <Icon name="moon" class="theme-icon-moon size-4" />
+          <Icon name="sun" class="theme-icon-sun size-4" />
+        </button>
       </nav>
     </header>
-    <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
+    <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:px-8 sm:py-16">
       <slot />
     </main>
     <footer class="border-t border-rule">
-      <p class="mx-auto max-w-6xl px-5 py-6 text-sm text-muted sm:px-8">
-        {`© ${new Date().getFullYear()} ${site.name}`}
-      </p>
+      <div
+        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-8 text-sm text-muted sm:px-8"
+      >
+        <p>{`© ${new Date().getFullYear()} ${site.name}`}</p>
+        <ul class="flex flex-wrap gap-x-5 gap-y-2">
+          {academicLinks.map((link) => <li><a class="hover:text-accent" href={link.href}>{link.label}</a></li>)}
+          <li><a class="hover:text-accent" href={`mailto:${site.email}`}>Email</a></li>
+        </ul>
+      </div>
     </footer>
+    <script>
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+      const system = matchMedia('(prefers-color-scheme: dark)');
+
+      function label() {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        toggle?.setAttribute('aria-label', `Switch to ${next} theme`);
+      }
+
+      function apply(theme: string) {
+        root.dataset.theme = theme;
+        label();
+      }
+
+      if (toggle) {
+        toggle.hidden = false;
+        label();
+        toggle.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try {
+            localStorage.setItem('theme', next);
+          } catch {}
+          const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!document.startViewTransition || reduce) return apply(next);
+
+          // Reveal the new theme in a circle growing from the button.
+          const box = toggle.getBoundingClientRect();
+          const x = box.left + box.width / 2;
+          const y = box.top + box.height / 2;
+          const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          root.classList.add('theme-switching');
+          const transition = document.startViewTransition(() => apply(next));
+          transition.ready.then(() => {
+            root.animate(
+              { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+              { duration: 500, easing: 'ease-out', pseudoElement: '::view-transition-new(root)' },
+            );
+          });
+          transition.finished.finally(() => root.classList.remove('theme-switching'));
+        });
+      }
+
+      // Follow the system theme until the visitor picks one.
+      system.addEventListener('change', (event) => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {}
+        if (!saved) apply(event.matches ? 'dark' : 'light');
+      });
+
+      // Card glow follows the pointer.
+      document.addEventListener(
+        'pointermove',
+        (event) => {
+          const card = (event.target as Element | null)?.closest?.<HTMLElement>('.card');
+          if (!card) return;
+          const box = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${event.clientX - box.left}px`);
+          card.style.setProperty('--my', `${event.clientY - box.top}px`);
+        },
+        { passive: true },
+      );
+    </script>
   </body>
 </html>

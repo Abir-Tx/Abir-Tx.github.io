@@ -1,62 +1,72 @@
-@import '@fontsource/ibm-plex-sans/latin-400.css';
-@import '@fontsource/ibm-plex-sans/latin-600.css';
-@import '@fontsource/ibm-plex-serif/latin-400.css';
-@import '@fontsource/ibm-plex-serif/latin-500.css';
+@import '@fontsource-variable/inter/wght.css';
 @import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
 @import 'tailwindcss';
 
+/* Colors follow the system theme until the visitor picks one (data-theme on <html>). */
 :root {
   color-scheme: light dark;
-  --paper: #ffffff;
-  --panel: #f0f5f3;
-  --ink: #13211d;
-  --muted: #52635d;
-  --rule: #d3dfda;
-  --accent: #006a4e;
+  interpolate-size: allow-keywords;
+  --paper: light-dark(#f6f8f7, #080c0b);
+  --surface: light-dark(#ffffff, #0f1513);
+  --panel: light-dark(#ecf2ef, #151d1a);
+  --ink: light-dark(#0b1512, #e5ede9);
+  --muted: light-dark(#53645d, #91a59d);
+  --rule: light-dark(#dbe4e0, #222d29);
+  --accent: light-dark(#00785a, #4dd4a6);
+  --accent-2: light-dark(#1765c1, #79bdff);
+  --on-accent: light-dark(#ffffff, #04110c);
+  --glow: light-dark(rgb(0 120 90 / 0.12), rgb(77 212 166 / 0.15));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0f1614;
-    --panel: #18231f;
-    --ink: #e3ece8;
-    --muted: #9db0a9;
-    --rule: #2c3b36;
-    --accent: #6fcfae;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-paper: var(--paper);
+  --color-surface: var(--surface);
   --color-panel: var(--panel);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --color-accent-2: var(--accent-2);
+  --color-on-accent: var(--on-accent);
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 @layer base {
   html {
-    scroll-padding-top: 1.5rem;
+    scroll-padding-top: 6rem;
   }
 
   body {
-    @apply bg-paper font-sans text-base leading-relaxed text-ink;
+    @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss03';
+  }
+
+  ::selection {
+    background: var(--glow);
   }
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     text-wrap: balance;
+    letter-spacing: -0.02em;
   }
 
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
   summary,
@@ -67,17 +77,182 @@
 }
 
 @utility link {
-  @apply text-accent underline decoration-rule underline-offset-4 hover:decoration-accent;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 35%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+  &:hover {
+    text-decoration-color: var(--accent);
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+@utility section-title {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--muted);
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--ink) 25%, var(--accent) 62%, var(--accent-2) 90%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Bordered panel with a glow that follows the pointer (--mx/--my set in BaseLayout). */
+@utility card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  transition:
+    border-color 0.25s,
+    transform 0.25s,
+    box-shadow 0.25s;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 0%), var(--glow), transparent 65%);
+  }
+  &:hover {
+    border-color: color-mix(in oklab, var(--accent) 40%, var(--rule));
+  }
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+@utility card-lift {
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px -18px color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@utility btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  &:hover {
+    background: color-mix(in oklab, var(--accent) 85%, var(--ink));
+  }
+}
+
+@utility btn-ghost {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 @layer components {
-  .section-title {
-    @apply font-serif text-2xl font-medium;
+  /* Soft color wash and grid behind every page. */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(55rem 28rem at 85% -8%, var(--glow), transparent 70%),
+      radial-gradient(
+        38rem 22rem at -5% 12%,
+        color-mix(in oklab, var(--accent-2) 9%, transparent),
+        transparent 70%
+      );
   }
 
-  /* Links and expanders share one row; an open expander takes a full row. */
+  .backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 56px 56px;
+    opacity: 0.5;
+    mask-image: radial-gradient(ellipse 75% 45% at 50% 0%, #000 25%, transparent 75%);
+  }
+
+  .theme-icon-sun,
+  [data-theme='dark'] .theme-icon-moon {
+    display: none;
+  }
+
+  [data-theme='dark'] .theme-icon-sun {
+    display: block;
+  }
+
+  .pulse-dot {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--accent);
+    animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Publication links and expanders share a row; an open expander takes the full width. */
   .pub-actions {
-    @apply mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm;
+    @apply mt-3 flex flex-wrap items-center gap-2 text-xs font-medium;
   }
 
   .pub-actions details[open] {
@@ -85,23 +260,132 @@
     min-width: 0;
   }
 
+  .pub-actions > a,
   .pub-actions summary {
-    @apply link w-fit py-1;
+    @apply inline-flex w-fit items-center gap-1.5 rounded-full border border-rule bg-surface px-3 py-1 text-ink transition-colors hover:border-accent hover:text-accent;
   }
 
-  .pub-actions > a {
-    @apply link py-1;
+  .pub-actions summary {
+    list-style: none;
+  }
+
+  .pub-actions summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .pub-actions summary::after {
+    content: '';
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-left: 0.125rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s;
+  }
+
+  .pub-actions details[open] > summary::after {
+    transform: translateY(1px) rotate(-135deg);
   }
 
   /* A publication reached from a research theme link. */
   .publication:target {
     @apply bg-panel;
-    box-shadow: 0 0 0 0.75rem var(--panel);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
   }
 }
 
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+}
+
+@keyframes drift {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Motion only for visitors who have not asked to reduce it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--d, 0) * 90ms);
+  }
+
+  .text-gradient {
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+
+  /* Scroll-driven reveal where supported; elsewhere content is simply visible. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+
+  @supports selector(::details-content) {
+    details::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 0.3s ease,
+        content-visibility 0.3s allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-only {
+    display: none;
+  }
+
+  .pulse-dot::after {
+    animation: none;
+  }
+}
+
+/* The theme switch reveals the new theme in a circle (see BaseLayout). */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media print {
-  .no-print {
+  .no-print,
+  .backdrop {
     display: none !important;
   }
 }

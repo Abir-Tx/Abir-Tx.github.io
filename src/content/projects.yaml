@@ -1,0 +1,61 @@
+# Projects shown on /projects (and on the home page when `featured`), sorted by `order`.
+# Use `repo` for public code; set `privateRepo: true` instead when the code is private.
+- id: keybase
+  order: 1
+  title: KeyBase
+  summary: >-
+    A self-hosted keyboard shortcut manager to store, search and organize shortcuts across apps
+    and operating systems, with cheat-sheet export to JSON, Markdown and PDF.
+  stack: [Next.js, React, TypeScript, FastAPI, PostgreSQL, Docker]
+  years: 2025–present
+  release: v1.0.0
+  active: true
+  featured: true
+  repo: https://github.com/Abir-Tx/KeyBase
+- id: aiub-discobot
+  order: 2
+  title: AIUB Discobot
+  summary: >-
+    A Discord bot that watches the AIUB website and posts new notices to Discord channels.
+  stack: [Python, discord.py]
+  years: 2022–2024
+  release: v3.0.0
+  featured: true
+  privateRepo: true
+  site: https://aiub-discobot.vercel.app
+- id: alib
+  order: 3
+  title: ALib
+  summary: A modern, header-only C++ library of utility functions.
+  stack: [C++17, C++20]
+  years: 2021–2023
+  release: v1.3.0
+  featured: true
+  repo: https://github.com/Abir-Tx/ALib
+- id: study-folder-organizer
+  order: 4
+  title: Study Folder Organizer
+  summary: >-
+    A desktop app and console tool that creates a whole semester's study folder structure in
+    one go.
+  stack: [C++, Qt 5]
+  years: 2020–2023
+  release: v1.1.0
+  repo: https://github.com/Abir-Tx/StudyFolderOrganizer-GUI
+  site: https://studyfolderorganizer.vercel.app
+- id: maxim-automation
+  order: 5
+  title: maxim-automation
+  summary: Browser automation for the Maxim billing software.
+  stack: [JavaScript, Puppeteer]
+  years: 2025–present
+  release: v1.7.3
+  active: true
+  privateRepo: true
+- id: auto-sheets-to-mp3
+  order: 6
+  title: autoSheetsToMp3
+  summary: Downloads the songs listed in a Google Sheet as MP3 files.
+  stack: [Python]
+  years: 2025–2026
+  privateRepo: true
