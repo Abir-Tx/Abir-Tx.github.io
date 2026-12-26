@@ -78,6 +78,8 @@ To show the latest posts on another page, put this where the list should appear:
 
 Each minor or major version gets an annotated tag, such as `v0.2.0`, with a one-line description.
 
+The footer shows `version` from `package.json`. Change it with `npm version <new version> --no-git-tag-version`, which updates the lockfile too.
+
 ## Move to another host
 
 1. Change `url` in `src/config/site.ts`.
