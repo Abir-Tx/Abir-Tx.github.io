@@ -66,4 +66,32 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { publications, researchAreas, projects };
+/** YAML reads an unquoted date as a Date and a quoted one as a string. */
+const postDate = z.union([z.date(), z.iso.date().transform((value) => new Date(value))]);
+
+/**
+ * One MDX file per post; the file name is the URL slug.
+ * Unknown fields fail the build, so a misspelled `draft` cannot publish a post.
+ */
+const blog = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/blog' }),
+  schema: ({ image }) =>
+    z.strictObject({
+      title: z.string(),
+      /** Shown on cards, in feeds and embeds, and as the meta description. */
+      summary: z.string(),
+      publishedAt: postDate,
+      updatedAt: postDate.optional(),
+      tags: z.array(z.string()).default([]),
+      category: z.string().optional(),
+      /** Drafts show up in `npm run dev` only. */
+      draft: z.boolean().default(false),
+      featured: z.boolean().default(false),
+      /** Set when the original was published elsewhere, such as dev.to. */
+      canonicalUrl: z.url().optional(),
+      /** Image path relative to the post file. */
+      heroImage: image().optional(),
+    }),
+});
+
+export const collections = { publications, researchAreas, projects, blog };

@@ -1,0 +1,34 @@
+---
+title: Welcome, and how this blog is built
+summary: What this blog is for, and the small static setup behind it.
+publishedAt: 2026-12-26
+tags: [astro, web]
+category: Meta
+---
+
+This is the first post on my blog. I plan to write here about Linux, networking, automation and the software I build.
+
+## The stack
+
+The site is built with [Astro](https://astro.build/), strict TypeScript and Tailwind CSS. Every page is plain static HTML, so there is no database and no admin panel. Each post is one MDX file in the [site repository](https://github.com/Abir-Tx/Abir-Tx.github.io), and a push to `main` publishes it through GitHub Pages.
+
+## Reading it elsewhere
+
+Posts are also available in formats that other apps can read:
+
+- [RSS](/rss.xml) and [JSON Feed](/feed.json) for feed readers
+- [A JSON list of posts](/api/blog.json) for scripts and other sites
+
+For example, this prints the title of every post:
+
+```bash
+curl -s https://abir-tx.github.io/api/blog.json | jq -r '.[].title'
+```
+
+<Callout type="tip" title="Embed the latest posts">
+One script tag shows the latest posts on any other page:
+
+```html
+<script async src="https://abir-tx.github.io/embed/latest-posts.js" data-limit="3"></script>
+```
+</Callout>

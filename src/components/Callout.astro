@@ -1,0 +1,19 @@
+---
+interface Props {
+  type?: 'note' | 'tip' | 'warning';
+  title?: string;
+}
+
+const labels = { note: 'Note', tip: 'Tip', warning: 'Warning' };
+const { type = 'note', title = labels[type] } = Astro.props;
+---
+
+<aside
+  class:list={[
+    'rounded-xl border border-l-4 border-rule bg-panel/60 px-5 py-4',
+    { note: 'border-l-accent-2', tip: 'border-l-accent', warning: 'border-l-amber-500' }[type],
+  ]}
+>
+  <p class="font-semibold">{title}</p>
+  <div class="mt-1 space-y-3"><slot /></div>
+</aside>

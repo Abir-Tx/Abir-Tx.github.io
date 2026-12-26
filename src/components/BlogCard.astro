@@ -1,0 +1,37 @@
+---
+import { formatDate, postPath, readingTimeMinutes, type Post } from '../lib/blog';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { data } = post;
+---
+
+<article class="card card-lift reveal group flex h-full flex-col p-6">
+  <p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted">
+    <time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingTimeMinutes(post)} min read</span>
+    {data.draft && <span class="chip">Draft</span>}
+    {data.featured && <span class="chip text-accent">Featured</span>}
+  </p>
+  <h2 class="mt-3 text-xl font-semibold leading-snug">
+    {/* The link covers the whole card. */}
+    <a class="transition-colors after:absolute after:inset-0 group-hover:text-accent" href={postPath(post)}>
+      {data.title}
+    </a>
+  </h2>
+  <p class="mt-2 flex-1 text-muted">{data.summary}</p>
+  <div class="mt-5 flex items-end justify-between gap-4">
+    <ul class="flex flex-wrap gap-1.5" aria-label="Tags">
+      {data.tags.map((tag) => <li class="chip">{tag}</li>)}
+    </ul>
+    <Icon
+      name="arrow-right"
+      class="size-4 shrink-0 text-muted transition group-hover:translate-x-1 group-hover:text-accent"
+    />
+  </div>
+</article>

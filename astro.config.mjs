@@ -1,4 +1,5 @@
 import { existsSync, readdirSync } from 'node:fs';
+import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -15,7 +16,15 @@ export default defineConfig({
   base: '/',
   output: 'static',
   trailingSlash: 'always',
+  markdown: {
+    // Code colors follow the site theme through CSS light-dark().
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+      defaultColor: 'light-dark()',
+    },
+  },
   integrations: [
+    mdx(),
     preact(),
     sitemap({ filter: (page) => hasPhotos || new URL(page).pathname !== '/photography/' }),
   ],
