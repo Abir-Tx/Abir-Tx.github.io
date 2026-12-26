@@ -6,6 +6,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { publicationTypes } from '../config/publications';
 import { academicLinks, ownerNames, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getPosts, postPath } from '../lib/blog';
 
 const publications = (await getCollection('publications')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -15,6 +16,7 @@ const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 3);
 const areas = await getCollection('researchAreas');
+const posts = (await getPosts()).slice(0, 3);
 const coauthors = new Set(
   publications.flatMap((entry) => entry.data.authors).filter((name) => !ownerNames.includes(name)),
 );
@@ -165,6 +167,36 @@ const sections: { href: string; icon: IconName; title: string; text: string }[] 
       {projects.map((project) => <li><ProjectCard project={project} /></li>)}
     </ul>
   </section>
+
+  {
+    posts.length > 0 && (
+      <section aria-labelledby="blog" class="mt-24">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="blog" class="section-title">Latest from the blog</h2>
+          <a class="link text-sm" href="/blog/">All posts</a>
+        </div>
+        <ul class="mt-6 divide-y divide-rule border-y border-rule">
+          {posts.map((post) => (
+            <li class="reveal">
+              <a
+                href={postPath(post)}
+                class="group grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-baseline"
+              >
+                <span class="font-mono text-sm text-muted">
+                  <time datetime={post.data.publishedAt.toISOString()}>{formatDate(post.data.publishedAt)}</time>
+                </span>
+                <span>
+                  <span class="font-semibold transition-colors group-hover:text-accent">{post.data.title}</span>
+                  <span class="mt-1 block text-sm text-muted">{post.data.summary}</span>
+                </span>
+                <Icon name="arrow-right" class="hidden size-4 text-muted transition group-hover:translate-x-1 group-hover:text-accent sm:block" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 
   <section class="card reveal mt-24 p-8 text-center sm:p-12">
     <h2 class="section-title mx-auto max-w-[24ch]">Working on something related?</h2>
