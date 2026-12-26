@@ -53,7 +53,8 @@ const projects = defineCollection({
     order: z.number(),
     summary: z.string(),
     stack: z.array(z.string()).default([]),
-    years: z.string(),
+    /** A range such as 2021–2023, or a single year. */
+    years: z.union([z.string(), z.number()]).transform(String),
     release: z.string().optional(),
     /** Shows an "Active" badge. */
     active: z.boolean().default(false),

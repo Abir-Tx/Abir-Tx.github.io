@@ -43,8 +43,27 @@
   release: v1.1.0
   repo: https://github.com/Abir-Tx/StudyFolderOrganizer-GUI
   site: https://studyfolderorganizer.vercel.app
-- id: maxim-automation
+- id: ffmpeg-coder
   order: 5
+  title: FFmpeg-Coder
+  summary: >-
+    A small cross-platform command-line tool that builds FFmpeg video conversion commands for
+    people new to FFmpeg.
+  stack: [C++]
+  years: 2020–2022
+  release: v1.0
+  repo: https://github.com/Abir-Tx/ffmpeg-coder
+- id: dracula-fast
+  order: 6
+  title: DraculaFast
+  summary: A Dracula-inspired dark theme for the fast.com speed test, installed as a userstyle.
+  stack: [CSS, Stylus]
+  years: "2023"
+  release: v1.3.0
+  repo: https://github.com/Abir-Tx/DraculaFast
+  site: https://userstyles.world/style/8066/dracula-dark-theme-for-fast-com
+- id: maxim-automation
+  order: 7
   title: maxim-automation
   summary: Browser automation for the Maxim billing software.
   stack: [JavaScript, Puppeteer]
@@ -53,7 +72,7 @@
   active: true
   privateRepo: true
 - id: auto-sheets-to-mp3
-  order: 6
+  order: 8
   title: autoSheetsToMp3
   summary: Downloads the songs listed in a Google Sheet as MP3 files.
   stack: [Python]
