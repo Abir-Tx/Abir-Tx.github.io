@@ -1,0 +1,88 @@
+---
+import { nav, site } from '../config/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Keeps placeholder pages out of search results. */
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description = site.description, noindex = false, jsonLd } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      jsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+        />
+      )
+    }
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="no-print sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-paper focus:px-3 focus:py-2"
+      >Skip to content</a
+    >
+    <header class="no-print border-b border-rule">
+      <nav
+        aria-label="Main"
+        class="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-6 gap-y-1 px-5 py-4 sm:px-8"
+      >
+        <a href="/" class="mr-auto font-serif font-medium hover:text-accent">{site.name}</a>
+        <ul class="flex flex-wrap gap-x-5 text-sm">
+          {
+            nav.map((item) => {
+              const current = Astro.url.pathname === item.href;
+              return (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={current ? 'page' : undefined}
+                    class:list={[
+                      'inline-block py-1 underline-offset-8 hover:text-accent aria-[current=page]:underline',
+                      item.comingSoon ? 'text-muted' : 'font-semibold',
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+    </header>
+    <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
+      <slot />
+    </main>
+    <footer class="border-t border-rule">
+      <p class="mx-auto max-w-6xl px-5 py-6 text-sm text-muted sm:px-8">
+        {`© ${new Date().getFullYear()} ${site.name}`}
+      </p>
+    </footer>
+  </body>
+</html>

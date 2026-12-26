@@ -1,0 +1,107 @@
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-serif/latin-400.css';
+@import '@fontsource/ibm-plex-serif/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --panel: #f0f5f3;
+  --ink: #13211d;
+  --muted: #52635d;
+  --rule: #d3dfda;
+  --accent: #006a4e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1614;
+    --panel: #18231f;
+    --ink: #e3ece8;
+    --muted: #9db0a9;
+    --rule: #2c3b36;
+    --accent: #6fcfae;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 1.5rem;
+  }
+
+  body {
+    @apply bg-paper font-sans text-base leading-relaxed text-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  summary,
+  button,
+  select {
+    cursor: pointer;
+  }
+}
+
+@utility link {
+  @apply text-accent underline decoration-rule underline-offset-4 hover:decoration-accent;
+}
+
+@layer components {
+  .section-title {
+    @apply font-serif text-2xl font-medium;
+  }
+
+  /* Links and expanders share one row; an open expander takes a full row. */
+  .pub-actions {
+    @apply mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm;
+  }
+
+  .pub-actions details[open] {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .pub-actions summary {
+    @apply link w-fit py-1;
+  }
+
+  .pub-actions > a {
+    @apply link py-1;
+  }
+
+  /* A publication reached from a research theme link. */
+  .publication:target {
+    @apply bg-panel;
+    box-shadow: 0 0 0 0.75rem var(--panel);
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

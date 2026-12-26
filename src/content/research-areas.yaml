@@ -1,0 +1,39 @@
+# Research themes shown on /research, sorted by `order`.
+# `publications` lists file names (without .md) from src/content/publications.
+- id: federated-learning
+  order: 1
+  title: Federated learning and privacy-preserving ML
+  problem: How can models adapt to each client when the data cannot leave it?
+  summary: >-
+    Decentralized training and personalized federated learning on non-identically
+    distributed data, including homomorphic encryption and healthcare settings.
+  publications:
+    - ppml-federated-personalized-learning
+    - pfl-pattern-recognition
+    - federated-learning-healthcare
+- id: computer-vision
+  order: 2
+  title: Computer vision and object detection
+  problem: What still limits visual models once they leave the benchmark?
+  summary: >-
+    Object detection methods, applications and deployment challenges, and
+    explainability as a tool for building smaller, more transparent image classifiers.
+  publications:
+    - synchronizing-object-detection
+    - brain-tumor-explainability
+- id: nlp
+  order: 3
+  title: Natural language processing
+  problem: Can a language model justify its predictions in a high-stakes domain?
+  summary: >-
+    Applied NLP pipelines, with recent work on interpretable transformer models
+    for financial text.
+  publications:
+    - xfe-bert
+- id: applied-systems
+  order: 4
+  title: Applied systems and distributed infrastructure
+  problem: What does it take to run learning systems on real networks?
+  summary: >-
+    Connecting ML research with production practice in Linux, dual-stack
+    networking, virtualization and automated monitoring.

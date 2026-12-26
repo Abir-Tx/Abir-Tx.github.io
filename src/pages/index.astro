@@ -1,0 +1,31 @@
+---
+import { academicLinks, nav, site } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const upcoming = nav.filter((item) => item.comingSoon);
+---
+
+<BaseLayout>
+  <section class="max-w-[60ch]">
+    <h1 class="font-serif text-4xl font-medium leading-tight sm:text-5xl">{site.name}</h1>
+    <p class="mt-5 text-lg">
+      Computer science graduate and system engineer in Bangladesh. I work on federated learning,
+      privacy-preserving machine learning and computer vision, and run Linux and network
+      infrastructure for an internet service provider.
+    </p>
+    <p class="mt-8">
+      <a
+        href="/research/"
+        class="inline-block rounded-sm bg-accent px-5 py-3 font-semibold text-paper hover:bg-ink"
+        >Research and publications</a
+      >
+    </p>
+    <ul class="mt-8 flex flex-wrap gap-x-5 gap-y-2">
+      {academicLinks.map((link) => <li><a class="link" href={link.href}>{link.label}</a></li>)}
+    </ul>
+    <p class="mt-12 text-muted">
+      In progress:{' '}
+      {upcoming.map((item, index) => <>{index > 0 && ', '}<a class="link" href={item.href}>{item.label.toLowerCase()}</a></>)}
+    </p>
+  </section>
+</BaseLayout>

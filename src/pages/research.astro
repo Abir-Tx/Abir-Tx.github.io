@@ -1,0 +1,217 @@
+---
+import { getCollection, getEntries } from 'astro:content';
+import PublicationCard from '../components/PublicationCard.astro';
+import PublicationFilter from '../components/PublicationFilter.tsx';
+import { publicationTypes } from '../config/publications';
+import { academicLinks, site } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const publications = (await getCollection('publications')).sort(
+  (a, b) => b.data.year - a.data.year || b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const years = [...new Set(publications.map((entry) => entry.data.year))];
+const types = Object.entries(publicationTypes)
+  .filter(([value]) => publications.some((entry) => entry.data.type === value))
+  .map(([value, { plural }]) => ({ value, label: plural }));
+
+const sortedAreas = (await getCollection('researchAreas')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const areas = await Promise.all(
+  sortedAreas.map(async ({ id, data }) => ({
+    id,
+    ...data,
+    work: await getEntries(data.publications),
+  })),
+);
+
+const sections = [
+  { id: 'themes', label: 'Research themes' },
+  { id: 'publications', label: 'Publications' },
+  { id: 'background', label: 'Background' },
+  { id: 'contact', label: 'CV and contact' },
+];
+
+const skills = [
+  { label: 'Languages', items: 'Python, C++, TypeScript, JavaScript, Bash, Lua' },
+  { label: 'Machine learning', items: 'PyTorch, TensorFlow, scikit-learn' },
+  { label: 'Software', items: 'FastAPI, Next.js, React, PostgreSQL, Docker, Git' },
+  {
+    label: 'Systems and networks',
+    items: 'Linux, Proxmox VE, VMware ESXi, Ansible, ZFS, eBGP, PowerDNS, MikroTik RouterOS, Cisco Nexus',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: new URL('/research/', Astro.site).href,
+  jobTitle: 'Lead System Engineer',
+  worksFor: { '@type': 'Organization', name: 'Ideal Communications Network' },
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'American International University-Bangladesh',
+  },
+  knowsAbout: areas.map((area) => area.title),
+  sameAs: academicLinks.map((link) => link.href),
+};
+---
+
+<BaseLayout
+  title="Research"
+  description="Publications and research themes of Mushfiqur Rahman Abir: federated learning, privacy-preserving machine learning, object detection, NLP and applied systems."
+  jsonLd={jsonLd}
+>
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <aside class="text-sm lg:sticky lg:top-10 lg:self-start">
+      <ul class="flex flex-wrap gap-x-5 gap-y-2 lg:flex-col">
+        {academicLinks.map((link) => <li><a class="link" href={link.href}>{link.label}</a></li>)}
+        <li><a class="link" href={`mailto:${site.email}`}>Email</a></li>
+      </ul>
+      <nav aria-label="On this page" class="no-print mt-8 hidden border-t border-rule pt-6 lg:block">
+        <ul class="space-y-2">
+          {
+            sections.map((section) => (
+              <li>
+                <a class="hover:text-accent" href={`#${section.id}`}>
+                  {section.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="min-w-0 space-y-16">
+      <section>
+        <h1 class="font-serif text-4xl font-medium leading-tight sm:text-5xl">{site.name}</h1>
+        <div class="mt-5 max-w-[65ch] space-y-4 text-lg">
+          <p>
+            I am a Computer Science and Engineering graduate of American International
+            University-Bangladesh (AIUB) and Lead System Engineer at Ideal Communications Network.
+            My research focuses on federated learning, privacy-preserving machine learning, computer
+            vision and natural language processing, backed by hands-on experience in Linux systems,
+            networking and distributed infrastructure.
+          </p>
+          <p>
+            I am open to MSc positions in computer science and to research collaborations in these
+            areas. <a class="link" href="#contact">Get in touch</a>.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="themes">
+        <h2 id="themes" class="section-title">Research themes</h2>
+        <ul class="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+          {
+            areas.map((area) => (
+              <li class="border-t border-rule pt-4">
+                <h3 class="font-semibold">{area.title}</h3>
+                <p class="mt-2 font-serif italic text-accent">{area.problem}</p>
+                <p class="mt-2">{area.summary}</p>
+                {area.work.length > 0 && (
+                  <ul class="mt-3 space-y-1.5 text-sm">
+                    {area.work.map((entry) => (
+                      <li>
+                        <a class="link" href={`#pub-${entry.id}`}>
+                          {entry.data.title}
+                        </a>{' '}
+                        <span class="text-muted">({entry.data.year})</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="publications">
+        <h2 id="publications" class="section-title">Publications</h2>
+        <PublicationFilter client:load types={types} years={years} total={publications.length} />
+        <div class="mt-8 space-y-10">
+          {
+            years.map((year) => (
+              <section
+                data-year-group={year}
+                aria-labelledby={`year-${year}`}
+                class="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 border-t border-rule pt-5 sm:grid-cols-[4rem_minmax(0,1fr)]"
+              >
+                <h3 id={`year-${year}`} class="font-serif text-lg text-muted">
+                  {year}
+                </h3>
+                <ul class="space-y-8">
+                  {publications
+                    .filter((entry) => entry.data.year === year)
+                    .map((entry) => (
+                      <PublicationCard publication={entry} />
+                    ))}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="background">
+        <h2 id="background" class="section-title">Background</h2>
+        <div class="mt-6 max-w-[70ch] space-y-8">
+          <div>
+            <h3 class="font-semibold">B.Sc. in Computer Science and Engineering</h3>
+            <p>American International University-Bangladesh (AIUB), 2025</p>
+            <p class="text-muted">CGPA 3.56 / 4.00. IELTS Academic 7.0 overall (October 2025).</p>
+          </div>
+          <div>
+            <h3 class="font-semibold">Lead System Engineer, Ideal Communications Network</h3>
+            <p>
+              I run core servers and network infrastructure for an internet service provider:
+              dual-stack IPv4/IPv6 with eBGP peering, high-availability virtualization, network
+              automation, and monitoring. I also built its public Linux mirrors and Stratum 2 time
+              service. I joined as an assistant system administrator intern.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-semibold">Technical skills</h3>
+            <dl class="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-[11rem_minmax(0,1fr)]">
+              {
+                skills.map((skill) => (
+                  <>
+                    <dt class="text-muted">{skill.label}</dt>
+                    <dd class="max-sm:mb-2">{skill.items}</dd>
+                  </>
+                ))
+              }
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="contact">
+        <h2 id="contact" class="section-title">CV and contact</h2>
+        <div class="mt-4 max-w-[65ch] space-y-3">
+          <p>
+            For research positions, collaborations or questions about a paper, write to{' '}
+            <a class="link break-words" href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+          <p>
+            {
+              site.cv ? (
+                <a class="link" href={site.cv}>
+                  Academic CV (PDF)
+                </a>
+              ) : (
+                <a class="link" href={`mailto:${site.email}?subject=Academic%20CV%20request`}>
+                  Request my academic CV by email
+                </a>
+              )
+            }
+          </p>
+          <p class="text-muted">{site.location}</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

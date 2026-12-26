@@ -1,0 +1,72 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { ownerNames } from '../config/site';
+import { publicationTypes } from '../config/publications';
+import BibtexBox from './BibtexBox.tsx';
+
+interface Props {
+  publication: CollectionEntry<'publications'>;
+}
+
+const { publication } = Astro.props;
+const { data } = publication;
+const hasAbstract = Boolean(publication.body?.trim());
+const { Content } = await render(publication);
+
+const details = [
+  data.series,
+  data.volume && `vol. ${data.volume}`,
+  data.issue && `no. ${data.issue}`,
+  data.pages && `pp. ${data.pages}`,
+  data.location,
+  // Skip the publisher when the venue already names it.
+  data.publisher && !data.venue.includes(data.publisher) && data.publisher,
+].filter(Boolean);
+
+const links = [
+  { label: 'DOI', href: data.links.doi },
+  { label: 'PDF', href: data.links.pdf },
+  { label: 'Code', href: data.links.code },
+  { label: 'Slides', href: data.links.slides },
+].filter((link) => link.href);
+---
+
+<li
+  id={`pub-${publication.id}`}
+  class="publication"
+  data-publication
+  data-type={data.type}
+>
+  <article>
+    <h4 class="font-serif text-lg font-medium leading-snug">{data.title}</h4>
+    <p class="mt-1 text-sm">
+      {
+        data.authors.map((author, index) => (
+          <>
+            {index > 0 && ', '}
+            {ownerNames.includes(author) ? <strong class="font-semibold text-accent">{author}</strong> : author}
+          </>
+        ))
+      }
+    </p>
+    <p class="mt-1 text-sm text-muted">
+      {publicationTypes[data.type].singular}: <cite>{data.venue}</cite>{
+        details.length > 0 && `, ${details.join(', ')}`
+      }, {data.year}
+    </p>
+    <div class="pub-actions">
+      {links.map((link) => <a href={link.href} aria-label={`${link.label}: ${data.title}`}>{link.label}</a>)}
+      {
+        hasAbstract && (
+          <details>
+            <summary>Abstract</summary>
+            <div class="mt-2 max-w-[70ch] text-base">
+              <Content />
+            </div>
+          </details>
+        )
+      }
+      {data.bibtex && <BibtexBox client:visible bibtex={data.bibtex.trim()} />}
+    </div>
+  </article>
+</li>
