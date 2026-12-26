@@ -17,6 +17,7 @@ export const site = {
   role: 'Lead System Engineer',
   employer: 'Ideal Communications Network',
   location: 'Ishwardi, Pabna, Bangladesh',
+  /** Public contact address shown across the site. */
   email: 'abirtx@yandex.com',
   /** Root-relative path such as '/cv/file.pdf'. Undefined: offered by email instead. */
   cv: undefined as string | undefined,
@@ -41,7 +42,14 @@ export const academicLinks: ProfileLink[] = [
 
 /** Links used outside /research. */
 export const otherLinks = {
-  photography: 'https://www.facebook.com/MRAImagery',
-  forgejo: 'https://git.xtrex.duckdns.org',
   nixos: 'https://github.com/Abir-Tx/nixos-infra',
 };
+
+/** Photography profiles, in display order. */
+export const photographyLinks: ProfileLink[] = [
+  { label: 'Instagram', href: 'https://www.instagram.com/mra_imagery/' },
+  { label: 'Facebook', href: 'https://www.facebook.com/MRAImagery' },
+  { label: 'Flickr', href: 'https://www.flickr.com/photos/abir_tx/' },
+  { label: '500px', href: 'https://500px.com/p/mushfiqurrohomanabir' },
+  { label: 'Pexels', href: 'https://www.pexels.com/@abirtx/' },
+];

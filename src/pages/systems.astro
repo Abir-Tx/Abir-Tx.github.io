@@ -43,14 +43,28 @@ const areas: { icon: IconName; title: string; text: string; tools: string[] }[] 
   },
 ];
 
-const services = [
+const services: { title: string; text: string; host?: string; href?: string; scope?: string }[] = [
   {
     title: 'Linux mirrors',
     text: 'Public Ubuntu and Arch Linux package mirrors.',
     host: 'mirror.icn.com.bd',
     href: 'https://mirror.icn.com.bd',
+    scope: 'Public',
   },
-  { title: 'Time server', text: 'A public Stratum 2 NTP service.', host: 'time.icn.com.bd' },
+  {
+    title: 'Media server',
+    text: 'A heavily modified Jellyfin for public users, with a reworked interface, hardened security and automatic sign-in.',
+  },
+  {
+    title: 'OLT monitoring dashboard',
+    text: 'A custom page that pulls OLT status from Uptime Kuma and shows it grouped by category, with search.',
+  },
+  {
+    title: 'Time server',
+    text: 'A Stratum 2 NTP service.',
+    host: 'time.icn.com.bd',
+    scope: 'ICN network only',
+  },
   { title: 'Network tools', text: 'Speed test, status page and analytics platforms for customers.' },
   { title: 'Bandwidth pricing app', text: 'A pricing tool with Google sign-in, built on Firebase.' },
 ];
@@ -94,12 +108,15 @@ const planned = [
   </section>
 
   <section aria-labelledby="services" class="mt-20">
-    <h2 id="services" class="section-title">Public services I built</h2>
+    <h2 id="services" class="section-title">Services I built</h2>
     <ul class="mt-6 grid gap-4 sm:grid-cols-2">
       {
         services.map((service) => (
           <li class="card reveal p-6">
-            <h3 class="font-semibold">{service.title}</h3>
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <h3 class="font-semibold">{service.title}</h3>
+              {service.scope && <span class="chip">{service.scope}</span>}
+            </div>
             <p class="mt-1 text-muted">{service.text}</p>
             {service.host &&
               (service.href ? (
@@ -125,7 +142,6 @@ const planned = [
         My home network and servers, where I try out ideas before they go anywhere near production.
       </p>
       <div class="mt-6 flex flex-wrap gap-3">
-        <a class="btn btn-ghost" href={otherLinks.forgejo}>Self-hosted Git (Forgejo) <Icon name="arrow-up-right" /></a>
         <a class="btn btn-ghost" href={otherLinks.nixos}>NixOS configs <Icon name="arrow-up-right" /></a>
       </div>
     </div>

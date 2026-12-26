@@ -2,7 +2,7 @@
 import { getImage, Image } from 'astro:assets';
 import Icon from '../components/Icon.astro';
 import PageHeader from '../components/PageHeader.astro';
-import { otherLinks } from '../config/site';
+import { photographyLinks } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { photos } from '../lib/photos';
 
@@ -23,11 +23,21 @@ const gallery = await Promise.all(
     Photographs taken on a Canon EOS 90D. I've been a photographer with the AIUB Photography Club
     since 2022.
   </PageHeader>
-  <p class="rise mt-6" style="--d: 3">
-    <a class="btn btn-ghost" href={otherLinks.photography}>
-      <Icon name="camera" /> MRAImagery on Facebook <Icon name="arrow-up-right" class="size-3.5" />
-    </a>
-  </p>
+  <ul class="rise mt-6 flex flex-wrap gap-2" style="--d: 3" aria-label="Photography profiles">
+    {
+      photographyLinks.map((link) => (
+        <li>
+          <a class="btn btn-ghost group" href={link.href}>
+            {link.label}
+            <Icon
+              name="arrow-up-right"
+              class="size-3.5 opacity-60 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+            />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 
   {
     gallery.length > 0 ? (
@@ -62,7 +72,7 @@ const gallery = await Promise.all(
         </span>
         <h2 class="mt-4 text-xl font-semibold">Gallery coming soon</h2>
         <p class="mt-2 max-w-[45ch] text-muted">
-          A selection of photographs is on the way. Until then, my recent work is on the MRAImagery page.
+          A selection of photographs is on the way. Until then, my recent work is on the profiles above.
         </p>
       </div>
     )
