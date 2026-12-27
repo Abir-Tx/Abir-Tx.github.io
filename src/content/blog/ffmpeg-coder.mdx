@@ -1,0 +1,80 @@
+---
+title: "FFMPEG-Coder: Simplifying Video Conversion with FFMPEG"
+summary: A lightweight, cross-platform CLI tool that generates FFMPEG video conversion commands for you—with no external dependencies and support for H.264 and libx265.
+publishedAt: 2026-12-27
+tags: [tooling, ffmpeg, cpp]
+category: Projects
+canonicalUrl: https://dev.to/abirtx/ffmpeg-coder-simplifying-video-conversion-with-ffmpeg-14aj
+heroImage: ./assets/ffmpeg-coder-cover.png
+---
+
+Video conversion with FFMPEG can be a daunting task, especially for newcomers to the command line[cite: 2]. **FFMPEG-Coder** is a lightweight, cross-platform CLI tool built to streamline video conversion by generating ready-to-run FFMPEG commands through a simple menu interface—compatible with Windows, Linux, and macOS[cite: 2].
+
+## Who Is This Tool For?
+
+* **Experienced FFMPEG users:** If you frequently work with FFMPEG and want a faster, more convenient way to build complex conversion commands.
+* **Command-line newcomers:** If you are new to the terminal and want a guided interface to generate commands without endlessly searching for the right flags.
+
+## Features
+
+* **Cross-platform support:** Works consistently on Windows, Linux, and macOS.
+* **No external dependencies:** Lightweight and self-contained.
+* **Fast command generation:** Quickly outputs FFMPEG commands tailored to your options.
+* **Codec options:** Built-in support for `h264` and `libx265` conversions.
+
+## Installation
+
+### Windows
+
+1. Download the installer from the [latest GitHub release](https://github.com/Abir-Tx/ffmpeg-coder/releases/latest) (or from [SourceForge](https://sourceforge.net/projects/ffmpeg-coder/)).
+2. Extract `ffmpeg-coder_1.0_win.zip`.
+3. Open the extracted folder and double-click `ffmpeg-coder_1.0_win.exe`.
+4. Follow the on-screen instructions to complete installation.
+5. Search for **FFMPEG-Coder** in the Start menu and launch it.
+
+### Linux (Debian-Based Distros)
+
+Run the one-click install script in your terminal:
+
+```bash
+wget [https://raw.githubusercontent.com/Abir-Tx/ffmpeg-coder/main/scripts/debian_install.sh](https://raw.githubusercontent.com/Abir-Tx/ffmpeg-coder/main/scripts/debian_install.sh) && chmod +x debian_install.sh && ./debian_install.sh
+```
+
+### Arch-Based Distros
+
+Install directly from the AUR using `yay`:
+
+```bash
+yay -S ffmpeg-coder
+```
+
+### Build from Source
+
+To compile manually or use another installation method, follow the instructions in the [install from source section](https://github.com/Abir-Tx/ffmpeg-coder#install-from-source) of the README.
+
+## Using FFMPEG-Coder
+
+The main menu gives you two core workflows: **Make Codes** for custom commands and **Quick Convert (mp4)** as a preset for everyday conversions.
+
+### Example: Basic Video Conversion
+
+Suppose you have `input.mp4` and want to convert it to H.264 as `output.mp4`:
+
+1. Launch **FFMPEG-Coder**.
+    
+2. Select **1. Make Codes** from the main menu.
+    
+3. Choose your encoding method, CRF value, and any additional options when prompted.
+    
+4. Enter `output` as the output filename (without the file extension).
+    
+5. Copy the generated FFMPEG command and paste it into your terminal to start the conversion.
+    
+6. Enter `-1` to exit the input loop.
+    
+
+For fast, routine jobs, **2. Quick Convert (mp4)** skips the extra prompts and handles the preset for you.
+
+## Contributing
+
+Contributions are welcome—whether it's bug fixes, new features, or documentation improvements. Check out the [contributing guide](https://github.com/Abir-Tx/ffmpeg-coder/blob/main/docs/CONTRIBUTING.md) or browse the [FFMPEG-Coder GitHub repository](https://github.com/Abir-Tx/ffmpeg-coder) to get started.
