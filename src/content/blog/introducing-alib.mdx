@@ -1,0 +1,38 @@
+---
+title: "Introducing ALib: Your Cross-Platform C++ Utility Library"
+summary: A lightweight, header-only C++ library offering cross-platform terminal utilities like screen clearing, console dimensions, countdowns, and loading screens.
+publishedAt: 2026-12-27
+tags: [cpp, library, cli, cross-platform]
+category: Projects
+canonicalUrl: https://dev.to/abirtx/introducing-alib-your-cross-platform-c-utility-library-33i5
+# heroImage: ./assets/alib-cover.png
+---
+
+When building command-line tools in C++, you often end up rewriting the same boilerplate for terminal UI tasks—clearing the screen, checking console width, or drawing simple dividers. **ALib** is a cross-platform, header-only C++ utility library built to cut down on that repetitive work and keep your project focused on its core logic[cite: 5].
+
+> **Note:** ALib is in its early stages of development, and community contributions are actively welcome to help expand its functionality[cite: 5].
+
+## Provided Functions
+
+Out of the box, ALib includes a focused set of terminal utilities:
+
+* `clrscr` — clears the terminal screen.
+* `consoleWidth` and `consoleHeight` — retrieves the current terminal dimensions.
+* `countdown` — creates dynamic countdowns.
+* `showLoadingScreen` — displays loading screens in the console.
+* `horizontalLine` and `verticalLine` — draws structural lines directly in the terminal.
+
+More utility functions are planned for future updates.
+
+## Why Use ALib?
+
+* **Saves development time:** Drop in ready-made utility functions instead of reinventing them for every project.
+* **Cross-platform compatibility:** Works across Windows, Linux, and macOS so your CLI behaves consistently without platform-specific guesswork.
+* **Modular and extensible:** Include only the functions you need, keep your codebase clean, and modify or extend them for your own workflow.
+* **Enhanced terminal visuals:** Includes support for colored text decorations through the `rang` library, making CLI outputs easier to read and more engaging.
+* **Beginner-friendly:** Designed to be approachable for developers learning C++ as well as those building quick utilities.
+* **Community-driven:** Open to feedback and contributions that help shape the library over time[cite: 5].
+
+## Links & Contributing
+
+You can explore the source code, check documentation, or submit a pull request on the [ALib GitHub repository](https://github.com/Abir-Tx/ALib). If you want to try ALib in a C++ project or suggest new utilities, feedback and contributions are always welcome[cite: 5]
