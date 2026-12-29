@@ -1,0 +1,86 @@
+---
+title: "Taking Notes On Terminal Made Simple: Introducing AppNotEx for Linux"
+summary: A lightweight C++ terminal note keeper for Linux backed by SQLite3—track installed apps, packages, and quick thoughts without leaving your shell.
+publishedAt: 2026-12-29
+tags: [linux, terminal, archlinux, cpp]
+category: Projects
+canonicalUrl: https://dev.to/abirtx/taking-notes-on-terminal-made-simple-introducing-appnotex-for-linux-5e3i
+# heroImage: ./assets/appnotex-cover.png
+---
+
+When you spend most of your time in a Linux terminal, opening a separate GUI app just to jot down a quick thought breaks your flow. **AppNotEx** is a lightweight, C++ terminal-based note keeper designed for keeping quick notes—and tracking personal apps or packages—directly inside the shell.
+
+## How It Fits Into Your Workflow
+
+Instead of juggling flat text files or switching windows mid-task, AppNotEx stores your entries in a local **SQLite3** database and gives you direct terminal commands to read or export them later:
+
+```text
+[ Working in Terminal ] ──▶ [ AppNotEx CLI ] ──▶ [ SQLite3 Database ]
+                                                        │
+                                  ┌─────────────────────┴─────────────────────┐
+                                  ▼                                           ▼
+                         [ appnotex --print ]                          [ --export ]
+                       View notes in the terminal               Export saved notes (e.g., text)
+```
+
+For example, say you are debugging a build or installing packages and remember a follow-up task—or want to keep a note of an app you just tried. You can capture it immediately in the same terminal session and pull it back up whenever you need it.
+
+## Installation
+
+### Arch Linux (AUR)
+
+On Arch-based distributions, install AppNotEx directly with `yay`:
+
+```bash
+yay -S appnotex
+```
+
+### Build from Source (Other Linux Distros)
+
+1. Clone the repository and move into the project directory:
+
+   ```bash
+   git clone [https://github.com/Abir-Tx/AppNotEx.git](https://github.com/Abir-Tx/AppNotEx.git) && cd AppNotEx
+   ```
+
+2. Initialize and update the Git submodules:
+
+   ```bash
+   git submodule init && git submodule update
+   ```
+
+3. Build the binary:
+
+   ```bash
+   make builddir && make
+   ```
+
+The compiled binary lands in the `bin/` folder. Add that directory to your `PATH` so you can run `appnotex` from anywhere:
+
+```bash
+export PATH="$PATH:/path/to/AppNotEx/bin"
+```
+
+Replace `/path/to/AppNotEx/bin` with the actual path on your machine. Adding that line to your shell config (such as `~/.bashrc` or `~/.zshrc`) keeps it available across new terminal sessions.
+
+## Usage
+
+### Viewing Saved Notes
+
+Print all saved notes directly inside the terminal with `--print`:
+
+```bash
+appnotex --print
+```
+
+### Exporting Notes
+
+Whenever you need your notes outside the terminal—for backups, sharing, or moving them into another app—use the `--export` parameter to export them (such as into text format).
+
+### Working Directly with SQLite3
+
+Under the hood, AppNotEx uses an **SQLite3** database to keep operations fast inside the terminal. If you are comfortable with SQL, you can also query, modify, or migrate the database directly without being locked into a custom file format.
+
+## Source Code
+
+Explore the source code, check updates, or contribute on the [AppNotEx GitHub repository](https://github.com/Abir-Tx/AppNotEx).
